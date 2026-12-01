@@ -37,6 +37,19 @@ public class QuizController : ControllerBase
     }
 
     /// <summary>
+    /// GET api/quiz/{deckId}/questions - returns the questions of a deck with the correct answers.
+    /// Only the deck owner can see them (they are shown on the deck page), so a quiz cannot be cheated.
+    /// </summary>
+    [HttpGet("{deckId}/questions")]
+    public async Task<IActionResult> GetQuestionsWithAnswers(int deckId)
+    {
+        if (!await _quizService.DeckBelongsToUserAsync(deckId, User.GetUserId()))
+            return NotFound();
+
+        return Ok(await _quizService.GetQuestionsWithAnswersAsync(deckId));
+    }
+
+    /// <summary>
     /// POST api/quiz/submit - evaluates the answers and stores the result.
     /// </summary>
     [HttpPost("submit")]
@@ -89,5 +102,14 @@ public class QuizController : ControllerBase
 
         var question = await _quizService.AddQuestionAsync(deckId, request);
         return Ok(question);
+    }
+
+    /// <summary>
+    /// DELETE api/quiz/questions/{questionId} - deletes a question of one of the user's own decks.
+    /// </summary>
+    [HttpDelete("questions/{questionId}")]
+    public async Task<IActionResult> DeleteQuestion(int questionId)
+    {
+        return await _quizService.DeleteQuestionAsync(questionId, User.GetUserId()) ? Ok() : NotFound();
     }
 }

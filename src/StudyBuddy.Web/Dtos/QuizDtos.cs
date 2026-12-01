@@ -3,6 +3,9 @@ namespace StudyBuddy.Web.Dtos;
 /// <summary>A question as sent to the client (without the correct answer).</summary>
 public record QuizQuestionDto(int Id, string Domanda, List<string> Opzioni);
 
+/// <summary>A question as shown to the deck owner on the deck page (with the correct answer).</summary>
+public record OwnerQuestionDto(int Id, string Domanda, List<string> Opzioni, int RispostaCorretta, string? Spiegazione);
+
 /// <summary>A single answer given by the user.</summary>
 public record AnswerDto(int QuestionId, int SelectedIndex);
 

@@ -25,6 +25,24 @@ async function load() {
         html += `<button class="btn btn-red" onclick="delCard(${c.id})">X</button></div>`;
     });
     document.getElementById("cards").innerHTML = html;
+    loadQuestions();
+}
+
+// quiz questions of the deck, with the correct option marked (only the owner gets them from the server)
+async function loadQuestions() {
+    const questions = await apiGet("/api/quiz/" + id + "/questions");
+    if (questions == null) return;
+
+    document.getElementById("countQuestions").innerText = questions.length;
+    let html = questions.length == 0 ? "<p>Nessuna domanda: aggiungila qui sopra.</p>" : "";
+    questions.forEach(q => {
+        const options = q.opzioni.map((o, i) =>
+            i == q.rispostaCorretta ? `<b>✅ ${escapeHtml(o)}</b>` : escapeHtml(o)).join(" · ");
+        html += `<div class="card-row"><span><b>${escapeHtml(q.domanda)}</b><br><small>${options}</small>`;
+        if (q.spiegazione) html += `<br><small><i>${escapeHtml(q.spiegazione)}</i></small>`;
+        html += `</span><button class="btn btn-red" onclick="delQuestion(${q.id})">X</button></div>`;
+    });
+    document.getElementById("questions").innerHTML = html;
 }
 
 async function addCard() {
@@ -80,6 +98,7 @@ async function addQuestion() {
 
     ["domanda", ...fields].forEach(f => document.getElementById(f).value = "");
     setMessage("msgQuestion", "Domanda aggiunta al quiz.", "ok");
+    loadQuestions();
 }
 
 async function delCard(cardId) {
@@ -100,8 +119,14 @@ function deleteDeck() {
         });
 }
 
+async function delQuestion(questionId) {
+    await apiDelete("/api/quiz/questions/" + questionId);
+    loadQuestions();
+}
+
 // needed because the module scope is not global
 window.delCard = delCard;
+window.delQuestion = delQuestion;
 
 document.getElementById("btnAddCard").addEventListener("click", addCard);
 document.getElementById("btnAddQuestion").addEventListener("click", addQuestion);

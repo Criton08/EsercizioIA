@@ -52,6 +52,19 @@ public class QuizService : IQuizService
     }
 
     /// <inheritdoc />
+    public async Task<List<OwnerQuestionDto>> GetQuestionsWithAnswersAsync(int deckId)
+    {
+        var questions = await _context.Questions
+            .Where(q => q.DeckId == deckId)
+            .OrderBy(q => q.Id)
+            .ToListAsync();
+
+        return questions
+            .Select(q => new OwnerQuestionDto(q.Id, q.Domanda, q.Opzioni.Split('|').ToList(), q.RispostaCorretta, q.Spiegazione))
+            .ToList();
+    }
+
+    /// <inheritdoc />
     public async Task<QuizOutcome> EvaluateAsync(QuizSubmission submission)
     {
         int correct = 0;
@@ -109,5 +122,18 @@ public class QuizService : IQuizService
         await _context.SaveChangesAsync();
 
         return question;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> DeleteQuestionAsync(int questionId, int userId)
+    {
+        // shared decks (UserId null) never match, so their questions cannot be deleted
+        var question = await _context.Questions.FirstOrDefaultAsync(q => q.Id == questionId
+            && _context.Decks.Any(d => d.Id == q.DeckId && d.UserId == userId));
+        if (question == null) return false;
+
+        _context.Questions.Remove(question);
+        await _context.SaveChangesAsync();
+        return true;
     }
 }

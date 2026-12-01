@@ -17,9 +17,15 @@ public interface IQuizService
     /// <summary>Returns the questions of a deck in random order.</summary>
     Task<List<QuizQuestionDto>> GetQuestionsAsync(int deckId);
 
+    /// <summary>Returns the questions of a deck in insertion order, with the correct answer (for the deck owner).</summary>
+    Task<List<OwnerQuestionDto>> GetQuestionsWithAnswersAsync(int deckId);
+
     /// <summary>Evaluates a submission and returns the outcome.</summary>
     Task<QuizOutcome> EvaluateAsync(QuizSubmission submission);
 
     /// <summary>Adds a new question to a deck.</summary>
     Task<QuizQuestion> AddQuestionAsync(int deckId, NewQuestionRequest request);
+
+    /// <summary>Deletes a question, only if it belongs to a deck of the user. False if not found.</summary>
+    Task<bool> DeleteQuestionAsync(int questionId, int userId);
 }
